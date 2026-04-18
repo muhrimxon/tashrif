@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ўзбекистонга Ташрифлар — Дипломатик Тарих</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Sans+3:wght@300;400;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#003366;
+  --navy-dark:#002244;
+  --navy-mid:#1a4a7a;
+  --red:#cc0000;
+  --link:#1155aa;
+  --link-hover:#003366;
+  --text:#1a1a1a;
+  --muted:#555555;
+  --light:#f5f5f5;
+  --border:#cccccc;
+  --border-light:#e5e5e5;
+  --white:#ffffff;
+  --accent-bar:#c8a951;
+}
+body{font-family:'Source Sans 3',sans-serif;font-size:16px;color:var(--text);background:var(--white);line-height:1.6;}
+
+/* ─── TOP BANNER ─────────────────────────────────────────── */
+.top-banner{background:var(--navy-dark);color:var(--white);padding:0 40px;}
+.top-banner-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 0;}
+.top-banner-seal{font-size:28px;line-height:1;}
+.top-banner-title{font-family:'Merriweather',serif;font-size:13px;line-height:1.3;color:rgba(255,255,255,.9);}
+.top-banner-title strong{display:block;font-size:15px;font-weight:700;}
+
+/* ─── NAV BAR ────────────────────────────────────────────── */
+.navbar{background:var(--navy);border-bottom:4px solid var(--accent-bar);}
+.navbar-inner{max-width:1200px;margin:0 auto;padding:0 40px;display:flex;gap:0;}
+.nav-link{font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;color:rgba(255,255,255,.85);padding:12px 18px;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-4px;letter-spacing:.3px;transition:all .15s;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;border-bottom:3px solid transparent;}
+.nav-link:hover{color:var(--white);background:rgba(255,255,255,.08);}
+.nav-link.active{color:var(--white);border-bottom-color:var(--accent-bar);background:rgba(255,255,255,.05);}
+
+/* ─── BREADCRUMB ─────────────────────────────────────────── */
+.breadcrumb{background:var(--light);border-bottom:1px solid var(--border);}
+.breadcrumb-inner{max-width:1200px;margin:0 auto;padding:8px 40px;font-size:13px;color:var(--muted);}
+.breadcrumb a{color:var(--link);text-decoration:none;}
+.breadcrumb a:hover{text-decoration:underline;}
+.breadcrumb span{margin:0 6px;}
+
+/* ─── LAYOUT ─────────────────────────────────────────────── */
+.layout{max-width:1200px;margin:0 auto;padding:32px 40px;display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start;}
+
+/* ─── SIDEBAR ────────────────────────────────────────────── */
+.sidebar{}
+.sidebar-section{margin-bottom:28px;}
+.sidebar-heading{font-family:'Merriweather',serif;font-size:13px;font-weight:700;color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.sidebar-links{list-style:none;}
+.sidebar-links li{border-bottom:1px solid var(--border-light);}
+.sidebar-links a,.sidebar-links button{display:block;width:100%;text-align:left;padding:6px 8px;font-size:13px;color:var(--link);text-decoration:none;background:none;border:none;cursor:pointer;line-height:1.4;}
+.sidebar-links a:hover,.sidebar-links button:hover{background:var(--light);color:var(--link-hover);text-decoration:underline;}
+.sidebar-links .active-link{background:var(--navy);color:var(--white);font-weight:600;}
+.sidebar-links .active-link:hover{background:var(--navy-mid);}
+.sidebar-year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:4px;}
+.sidebar-year-grid button{padding:4px 2px;font-size:12px;font-family:'Source Code Pro',monospace;color:var(--link);background:none;border:none;cursor:pointer;text-align:center;}
+.sidebar-year-grid button:hover{background:var(--light);color:var(--link-hover);}
+.sidebar-year-grid button.active-yr{background:var(--navy);color:var(--white);}
+
+/* ─── MAIN CONTENT ───────────────────────────────────────── */
+.main-content{}
+.page-title{font-family:'Merriweather',serif;font-size:28px;font-weight:700;color:var(--navy-dark);margin-bottom:6px;line-height:1.2;}
+.page-title-sub{font-size:14px;color:var(--muted);margin-bottom:20px;font-style:italic;}
+.accent-line{width:60px;height:4px;background:var(--accent-bar);margin-bottom:24px;}
+.intro-text{font-family:'Merriweather',serif;font-size:14px;line-height:1.8;color:var(--text);margin-bottom:24px;max-width:700px;}
+.intro-text a{color:var(--link);}
+.last-updated{font-size:13px;color:var(--muted);margin-bottom:28px;padding:10px 14px;background:var(--light);border-left:3px solid var(--navy);display:inline-block;}
+
+/* ─── TOOLBAR ────────────────────────────────────────────── */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;padding:12px 16px;background:var(--light);border:1px solid var(--border);}
+.toolbar-label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.toolbar input[type=text]{padding:7px 10px;border:1px solid var(--border);font-size:13px;font-family:'Source Sans 3',sans-serif;flex:1;min-width:160px;outline:none;}
+.toolbar input[type=text]:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(0,51,102,.12);}
+.toolbar select{padding:7px 28px 7px 10px;border:1px solid var(--border);font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--white);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;outline:none;cursor:pointer;}
+.toolbar select:focus{border-color:var(--navy);}
+.btn{padding:7px 16px;font-size:13px;font-weight:600;font-family:'Source Sans 3',sans-serif;cursor:pointer;border:1px solid;transition:all .15s;letter-spacing:.3px;}
+.btn-primary{background:var(--navy);color:var(--white);border-color:var(--navy);}
+.btn-primary:hover{background:var(--navy-mid);}
+.btn-outline{background:var(--white);color:var(--navy);border-color:var(--navy);}
+.btn-outline:hover{background:var(--light);}
+.result-count{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+
+/* ─── SECTION PANEL ──────────────────────────────────────── */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ─── YEAR HEADING ───────────────────────────────────────── */
+.year-section{margin-bottom:32px;}
+.year-heading{font-family:'Merriweather',serif;font-size:18px;font-weight:700;color:var(--navy-dark);border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:0;}
+
+/* ─── VISITS TABLE ───────────────────────────────────────── */
+.visits-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:2px;}
+.visits-table thead tr{background:var(--navy);color:var(--white);}
+.visits-table th{padding:10px 14px;font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;text-align:left;letter-spacing:.5px;text-transform:uppercase;}
+.visits-table tbody tr{border-bottom:1px solid var(--border-light);transition:background .1s;cursor:pointer;}
+.visits-table tbody tr:nth-child(even){background:#fafafa;}
+.visits-table tbody tr:hover{background:#eef2f8;}
+.visits-table td{padding:10px 14px;vertical-align:top;line-height:1.5;}
+.td-date{font-family:'Source Code Pro',monospace;font-size:12.5px;color:var(--muted);white-space:nowrap;width:120px;}
+.td-country{font-weight:600;color:var(--text);}
+.td-who{color:var(--text);}
+.td-note{font-size:12.5px;color:var(--muted);font-style:italic;}
+.td-era{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;letter-spacing:.5px;}
+.td-era.soviet{background:#e8f0e8;color:var(--navy-dark);border:1px solid #c0d0c0;}
+.td-era.modern{background:#e8eef8;color:var(--navy-dark);border:1px solid #b8cce8;}
+.td-photo a{font-size:12px;color:var(--link);text-decoration:none;}
+.td-photo a:hover{text-decoration:underline;}
+
+/* ─── REGION SECTIONS ────────────────────────────────────── */
+.region-section{margin-bottom:32px;}
+.region-heading{font-family:'Merriweather',serif;font-size:15px;font-weight:700;color:var(--navy);background:var(--light);padding:8px 14px;border-left:4px solid var(--navy);margin-bottom:0;}
+
+/* ─── INTL ORGS ──────────────────────────────────────────── */
+.intl-section{margin-top:32px;margin-bottom:32px;}
+.intl-heading{font-family:'Merriweather',serif;font-size:15px;font-weight:700;color:var(--navy);background:var(--light);padding:8px 14px;border-left:4px solid var(--accent-bar);margin-bottom:0;}
+
+/* ─── MAP ─────────────────────────────────────────────────── */
+#map{height:460px;border:1px solid var(--border);}
+.map-note{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic;}
+.map-legend{display:flex;gap:20px;margin-top:12px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);}
+.legend-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.2);}
+
+/* ─── STATS ───────────────────────────────────────────────── */
+.stats-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:32px;}
+.stat-box{padding:16px 20px;border:1px solid var(--border);background:var(--white);}
+.stat-box-num{font-family:'Merriweather',serif;font-size:32px;font-weight:700;color:var(--navy);line-height:1;}
+.stat-box-label{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+.chart-section{margin-bottom:32px;}
+.chart-heading{font-family:'Merriweather',serif;font-size:15px;font-weight:700;color:var(--navy-dark);border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:16px;}
+.bar-chart{display:flex;flex-direction:column;gap:5px;}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:13px;}
+.bar-label{width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;}
+.bar-track{flex:1;background:var(--border-light);height:16px;position:relative;}
+.bar-fill{height:100%;transition:width .8s ease;}
+.bar-fill.navy{background:var(--navy);}
+.bar-fill.green{background:#2d6a2d;}
+.bar-num{font-family:'Source Code Pro',monospace;font-size:12px;color:var(--muted);width:26px;text-align:right;}
+.year-chart-wrap{overflow-x:auto;}
+.year-chart{display:flex;align-items:flex-end;gap:2px;height:120px;min-width:600px;}
+.yr-col{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1;min-width:10px;}
+.yr-bar{width:100%;min-height:1px;}
+.yr-bar.navy{background:var(--navy);}
+.yr-bar.green{background:#2d6a2d;}
+.yr-tick{font-family:'Source Code Pro',monospace;font-size:7px;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);padding-top:3px;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+@media(max-width:800px){.charts-grid{grid-template-columns:1fr;}}
+
+/* ─── GALLERY ─────────────────────────────────────────────── */
+.gallery-note{font-size:13px;color:var(--muted);margin-bottom:16px;font-style:italic;}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.gallery-card{border:1px solid var(--border);cursor:pointer;transition:box-shadow .15s;}
+.gallery-card:hover{box-shadow:0 3px 12px rgba(0,51,102,.15);}
+.gallery-placeholder{height:130px;background:linear-gradient(135deg,var(--light),var(--border-light));display:flex;align-items:center;justify-content:center;font-size:36px;}
+.gallery-info{padding:10px 12px;border-top:1px solid var(--border-light);}
+.gallery-year{font-family:'Source Code Pro',monospace;font-size:11px;color:var(--muted);}
+.gallery-country{font-weight:700;font-size:13px;color:var(--navy-dark);margin:2px 0;}
+.gallery-who{font-size:12px;color:var(--muted);line-height:1.4;}
+
+/* ─── MODAL ───────────────────────────────────────────────── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:60px 20px;overflow-y:auto;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--white);max-width:560px;width:100%;border-top:4px solid var(--navy);box-shadow:0 8px 40px rgba(0,0,0,.25);animation:mslide .2s ease;position:relative;}
+@keyframes mslide{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+.modal-header{background:var(--navy);color:var(--white);padding:18px 24px;}
+.modal-header-sub{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:4px;}
+.modal-header-title{font-family:'Merriweather',serif;font-size:18px;font-weight:700;line-height:1.3;}
+.modal-close{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.15);border:none;color:var(--white);width:28px;height:28px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:rgba(255,255,255,.3);}
+.modal-body{padding:20px 24px;}
+.modal-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light);}
+.modal-row:last-child{border-bottom:none;}
+.modal-row-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);min-width:110px;padding-top:1px;}
+.modal-row-val{font-size:14px;color:var(--text);flex:1;line-height:1.5;}
+.modal-photo-link{display:inline-block;margin-top:16px;font-size:13px;font-weight:600;color:var(--link);text-decoration:none;padding:8px 16px;border:1px solid var(--link);}
+.modal-photo-link:hover{background:var(--navy);color:var(--white);border-color:var(--navy);}
+
+/* ─── NO RESULTS ──────────────────────────────────────────── */
+.no-results{padding:40px;text-align:center;color:var(--muted);font-size:14px;font-style:italic;border:1px solid var(--border-light);}
+
+/* ─── FOOTER ──────────────────────────────────────────────── */
+.site-footer{background:var(--navy-dark);color:rgba(255,255,255,.7);padding:28px 40px;margin-top:48px;font-size:13px;}
+.site-footer a{color:rgba(255,255,255,.8);}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+
+/* ─── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;padding:20px;}
+  .sidebar{display:none;}
+  .top-banner,.breadcrumb,.site-footer{padding-left:20px;padding-right:20px;}
+  .navbar-inner{padding:0 20px;}
+}
+@media(max-width:600px){
+  .visits-table th:nth-child(4),.visits-table td:nth-child(4){display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BANNER -->
+<div class="top-banner">
+  <div class="top-banner-inner">
+    <div class="top-banner-seal">🇺🇿</div>
+    <div class="top-banner-title">
+      <strong>Ўзбекистон Республикаси</strong>
+      Дипломатик Тарих — Тарихий Маълумотлар
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="navbar">
+  <div class="navbar-inner">
+    <button class="nav-link active" onclick="switchTab('by-year',this)">Йил бўйича</button>
+    <button class="nav-link" onclick="switchTab('by-country',this)">Давлат бўйича</button>
+    <button class="nav-link" onclick="switchTab('timeline',this)">Хронология</button>
+    <button class="nav-link" onclick="switchTab('map',this)">Харита</button>
+    <button class="nav-link" onclick="switchTab('stats',this)">Статистика</button>
+    <button class="nav-link" onclick="switchTab('gallery',this)">Фото архив</button>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="#">Бош саҳифа</a><span>›</span>
+    <a href="#">Дипломатик Тарих</a><span>›</span>
+    Ўзбекистонга Ташрифлар
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Йил бўйича</div>
+      <div class="sidebar-year-grid" id="sidebar-years"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Давлат бўйича</div>
+      <ul class="sidebar-links" id="sidebar-countries"></ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Давр бўйича</div>
+      <ul class="sidebar-links">
+        <li><button onclick="filterByEra('all')">Барча даврлар</button></li>
+        <li><button onclick="filterByEra('modern')">Мустақиллик (1991–2022)</button></li>
+        <li><button onclick="filterByEra('soviet')">Совет даври (1955–1991)</button></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Экспорт</div>
+      <ul class="sidebar-links">
+        <li><button onclick="exportCSV('all')">↓ Жами CSV</button></li>
+        <li><button onclick="exportCSV('modern')">↓ Мустақиллик CSV</button></li>
+        <li><button onclick="exportCSV('soviet')">↓ Совет даври CSV</button></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <h1 class="page-title">Ўзбекистонга Ташрифлар</h1>
+    <div class="accent-line"></div>
+    <p class="intro-text">Ушбу маълумотлар базаси хорижий давлат ва ҳукумат раҳбарларининг Ўзбекистонга 1955 йилдан 2022 йилгача бўлган расмий ташрифларини акс эттиради. Намуна сифатида <a href="https://history.state.gov/departmenthistory/visits" target="_blank">history.state.gov</a> саҳифаси олинган.</p>
+    <div class="last-updated">Сўнгги янгиланган: 2024 йил. Маълумотлар тўлдирилмоқда.</div>
+
+    <!-- BY YEAR PANEL -->
+    <div id="panel-by-year" class="panel active">
+      <div class="toolbar">
+        <span class="toolbar-label">Қидириш:</span>
+        <input type="text" id="yr-search" placeholder="Давлат, шахс ёки сана..." oninput="renderByYear()">
+        <select id="yr-decade" onchange="renderByYear()">
+          <option value="">Барча йиллар</option>
+          <option value="1950">1950-йиллар</option>
+          <option value="1960">1960-йиллар</option>
+          <option value="1970">1970-йиллар</option>
+          <option value="1980">1980-йиллар</option>
+          <option value="1990">1990-йиллар</option>
+          <option value="2000">2000-йиллар</option>
+          <option value="2010">2010-йиллар</option>
+          <option value="2020">2020-йиллар</option>
+        </select>
+        <span class="result-count" id="yr-count"></span>
+        <button class="btn btn-outline" onclick="exportCSV('all')">↓ CSV</button>
+      </div>
+      <div id="yr-content"></div>
+    </div>
+
+    <!-- BY COUNTRY PANEL -->
+    <div id="panel-by-country" class="panel">
+      <div class="toolbar">
+        <span class="toolbar-label">Қидириш:</span>
+        <input type="text" id="ctr-search" placeholder="Давлат номи..." oninput="renderByCountry()">
+        <span class="result-count" id="ctr-count"></span>
+      </div>
+      <div id="ctr-content"></div>
+    </div>
+
+    <!-- TIMELINE PANEL -->
+    <div id="panel-timeline" class="panel">
+      <div class="toolbar">
+        <span class="toolbar-label">Қидириш:</span>
+        <input type="text" id="tl-search" placeholder="Давлат, шахс ёки сана..." oninput="renderTimeline()">
+        <select id="tl-decade" onchange="renderTimeline()">
+          <option value="">Барча даврлар</option>
+          <option value="1950">1950-йиллар</option>
+          <option value="1960">1960-йиллар</option>
+          <option value="1970">1970-йиллар</option>
+          <option value="1980">1980-йиллар</option>
+          <option value="1990">1990-йиллар</option>
+          <option value="2000">2000-йиллар</option>
+          <option value="2010">2010-йиллар</option>
+          <option value="2020">2020-йиллар</option>
+        </select>
+        <span class="result-count" id="tl-count"></span>
+      </div>
+      <div id="tl-content"></div>
+    </div>
+
+    <!-- MAP PANEL -->
+    <div id="panel-map" class="panel">
+      <div class="toolbar">
+        <span class="toolbar-label">Давр:</span>
+        <select id="map-era" onchange="updateMap()">
+          <option value="all">Барча даврлар</option>
+          <option value="modern">Мустақиллик даври</option>
+          <option value="soviet">Совет даври</option>
+        </select>
+        <span class="result-count">Нуқтани босинг — ташрифлар рўйхати чиқади</span>
+      </div>
+      <div id="map"></div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#003366"></div>Мустақиллик даври</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2d6a2d"></div>Совет даври</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c8a951"></div>Икки давр ҳам</div>
+      </div>
+      <p class="map-note">Нуқта катталиги ташрифлар сонига мутаносиб.</p>
+    </div>
+
+    <!-- STATS PANEL -->
+    <div id="panel-stats" class="panel">
+      <div class="stats-summary" id="stats-summary"></div>
+      <div class="charts-grid" id="stats-charts"></div>
+    </div>
+
+    <!-- GALLERY PANEL -->
+    <div id="panel-gallery" class="panel">
+      <div class="toolbar">
+        <span class="toolbar-label">Қидириш:</span>
+        <input type="text" id="gal-search" placeholder="Давлат ёки шахс..." oninput="renderGallery()">
+        <span class="result-count" id="gal-count"></span>
+      </div>
+      <p class="gallery-note">Совет даври — расм ҳаволалари мавжуд ёзувлар. Карточкани босинг.</p>
+      <div class="gallery-grid" id="gal-content"></div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /layout -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-sub" id="m-sub"></div>
+      <div class="modal-header-title" id="m-title"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="site-footer">
+  <div class="footer-inner">
+    <span>Ўзбекистон Республикаси дипломатик тарихи маълумотлар базаси</span>
+    <span>Намуна: <a href="https://history.state.gov/departmenthistory/visits" target="_blank">history.state.gov</a></span>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+const modernData=[
+  {region:"Марказий Осиё",country:"Қозоғистон",flag:"🇰🇿",lat:51.18,lng:71.45,visits:[
+    {date:"2004 июнь",who:"Президент Нурсултон Назарбоев"},
+    {date:"2007 июль",who:"Бош вазир Карим Масимов"},
+    {date:"2007 октябрь",who:"Президент Нурсултон Назарбоев"},
+    {date:"2010 март, июнь",who:"Президент Нурсултон Назарбоев"},
+    {date:"2012 декабрь",who:"Бош вазир Серик Аҳметов"},
+    {date:"2013 июнь",who:"Президент Нурсултон Назарбоев"},
+    {date:"2016 апрель, июнь",who:"Президент Нурсултон Назарбоев"},
+    {date:"2019 апрель",who:"Президент Қосим-Жўмарт Тўқаев"},
+    {date:"2022 сентябрь, декабрь",who:"Президент Қосим-Жўмарт Тўқаев"},
+  ]},
+  {region:"Марказий Осиё",country:"Қирғизистон",flag:"🇰🇬",lat:42.87,lng:74.59,visits:[
+    {date:"2004 июнь",who:"Президент Асқар Акаев"},
+    {date:"2016 июнь",who:"Президент Алмазбек Атамбаев"},
+  ]},
+  {region:"Марказий Осиё",country:"Тожикистон",flag:"🇹🇯",lat:38.86,lng:71.28,visits:[
+    {date:"2003 декабрь",who:"Бош вазир Оқил Оқилов"},
+    {date:"2004 июнь",who:"Президент Имомали Раҳмон"},
+    {date:"2010 июнь",who:"Президент Имомали Раҳмон"},
+    {date:"2016 июнь",who:"Президент Имомали Раҳмон"},
+  ]},
+  {region:"Марказий Осиё",country:"Туркманистон",flag:"🇹🇲",lat:37.96,lng:58.33,visits:[
+    {date:"2004 ноябрь",who:"Президент Сапармурот Ниёзов"},
+    {date:"2008 март",who:"Президент Гурбангули Бердимуҳамедов"},
+    {date:"2009 февраль",who:"Президент Гурбангули Бердимуҳамедов"},
+    {date:"2011 май",who:"Президент Гурбангули Бердимуҳамедов"},
+    {date:"2013 ноябрь",who:"Президент Гурбангули Бердимуҳамедов"},
+    {date:"2015 октябрь",who:"Президент Гурбангули Бердимуҳамедов"},
+    {date:"2016 июнь",who:"Президент Гурбангули Бердимуҳамедов"},
+  ]},
+  {region:"Шарқий Осиё",country:"Хитой",flag:"🇨🇳",lat:39.91,lng:116.39,visits:[
+    {date:"1996 июль",who:"Президент Цзян Цзэмин"},
+    {date:"2004 июнь",who:"Президент Ху Цзинтао"},
+    {date:"2007 ноябрь",who:"Бош вазир Вэн Цзябао"},
+    {date:"2009 июнь",who:"Бош вазир Ли Кэцян"},
+    {date:"2010 июнь",who:"Президент Ху Цзинтао"},
+    {date:"2013 сентябрь",who:"Президент Си Цзиньпин"},
+    {date:"2013 ноябрь",who:"Бош вазир Ли Кэцян"},
+    {date:"2016 июнь",who:"Президент Си Цзиньпин"},
+  ]},
+  {region:"Шарқий Осиё",country:"Мўғулистон",flag:"🇲🇳",lat:47.92,lng:106.92,visits:[
+    {date:"2010 июнь",who:"Президент"},
+    {date:"2016 июнь",who:"Президент Цахиагийн Элбэгдорж"},
+  ]},
+  {region:"Шарқий Осиё",country:"Япония",flag:"🇯🇵",lat:35.69,lng:139.69,visits:[
+    {date:"2006 август",who:"Бош вазир Жуничиро Коидзуми"},
+    {date:"2015 октябрь",who:"Бош вазир Синдзо Абэ"},
+  ]},
+  {region:"Шарқий Осиё",country:"Жанубий Корея",flag:"🇰🇷",lat:37.57,lng:126.98,visits:[
+    {date:"2005 май",who:"Президент Но Му Хён"},
+    {date:"2008 май",who:"Бош вазир Хан Син Су"},
+    {date:"2009 май",who:"Президент Ли Мён Бак"},
+    {date:"2011 август",who:"Президент Ли Мён Бак"},
+    {date:"2014 июнь",who:"Президент Пак Кин Хе"},
+    {date:"2016 май",who:"Бош вазир Хван Гё Ан"},
+  ]},
+  {region:"Жанубий Осиё",country:"Покистон",flag:"🇵🇰",lat:33.72,lng:73.06,visits:[
+    {date:"1995 ноябрь",who:"Бош вазир Беназир Бҳутто"},
+    {date:"2005 март",who:"Президент Парвез Мушарраф"},
+    {date:"2007 март",who:"Бош вазир Шавкат Азиз"},
+    {date:"2010 июнь",who:"Покистон президенти"},
+    {date:"2011 март",who:"Бош вазир Юсуф Ризо Гилоний"},
+    {date:"2015 ноябрь",who:"Бош вазир Муҳаммад Навоз Шариф"},
+    {date:"2016 июнь",who:"Президент Мамнун Ҳусайн"},
+  ]},
+  {region:"Жанубий Осиё",country:"Афғонистон",flag:"🇦🇫",lat:34.53,lng:69.17,visits:[
+    {date:"1992 октябрь",who:"ИД бошлиғи Бурҳониддин Раббоний"},
+    {date:"2002 март",who:"Ҳамид Карзай"},
+    {date:"2004 июнь",who:"Президент Ҳамид Карзай"},
+    {date:"2016 июнь",who:"Президент Ашраф Ғани"},
+  ]},
+  {region:"Жанубий Осиё",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,visits:[
+    {date:"1993 май",who:"Бош вазир Нарасимха Рао"},
+    {date:"2013 май",who:"Вице-президент Ҳамид Ансорий"},
+    {date:"2015 июль",who:"Бош вазир Нарендра Моди"},
+    {date:"2016 июнь",who:"Бош вазир Нарендра Моди"},
+  ]},
+  {region:"Жануби-Шарқий Осиё",country:"Малайзия",flag:"🇲🇾",lat:3.14,lng:101.69,visits:[
+    {date:"2003 сентябрь",who:"Қирол Янг Ди-Пертуан Агонга XII"},
+    {date:"2008 ноябрь",who:"Бош вазир Абдулла бин Аҳмад Бадавий"},
+  ]},
+  {region:"Жануби-Шарқий Осиё",country:"Вьетнам",flag:"🇻🇳",lat:21.03,lng:105.84,visits:[
+    {date:"2011 октябрь",who:"Бош вазир Нгуен Тан Зунг"},
+  ]},
+  {region:"Ғарбий Осиё",country:"БАА",flag:"🇦🇪",lat:24.47,lng:54.37,visits:[
+    {date:"2007 октябрь",who:"Бош вазир Шайх Муҳаммад бин Рошид Ол Мактум"},
+  ]},
+  {region:"Ғарбий Осиё",country:"Кувайт",flag:"🇰🇼",lat:29.37,lng:47.99,visits:[
+    {date:"2008 июль",who:"Амир шайх Сабоҳ ас-Сабоҳ"},
+  ]},
+  {region:"Ғарбий Осиё",country:"Туркия",flag:"🇹🇷",lat:39.92,lng:32.86,visits:[
+    {date:"1992 апрель",who:"Бош вазир Сулаймон Демирель"},
+    {date:"2000 октябрь",who:"Президент Аҳмет Нежет Сезер"},
+    {date:"2003 декабрь",who:"Бош вазир Ражаб Тоййиб Эрдўғон"},
+  ]},
+  {region:"Ғарбий Осиё",country:"Фаластин",flag:"🇵🇸",lat:31.90,lng:35.20,visits:[
+    {date:"1994 сентябрь",who:"Раҳбар Ëсир Арофат"},
+  ]},
+  {region:"Шарқий Европа",country:"Россия",flag:"🇷🇺",lat:55.75,lng:37.62,visits:[
+    {date:"1998 октябрь",who:"Президент Борис Ельцин"},
+    {date:"1999 декабрь",who:"Бош вазир Владимир Путин"},
+    {date:"2000 май",who:"Президент Владимир Путин"},
+    {date:"2003 август",who:"Президент Владимир Путин"},
+    {date:"2004 июнь",who:"Президент Владимир Путин"},
+    {date:"2007 март",who:"Бош вазир Михаил Фрадков"},
+    {date:"2007 ноябрь",who:"Бош вазир Виктор Зубков"},
+    {date:"2008 сентябрь",who:"Бош вазир Владимир Путин"},
+    {date:"2009 январь",who:"Президент Дмитрий Медведев"},
+    {date:"2010 июнь",who:"Президент Дмитрий Медведев"},
+    {date:"2011 июнь",who:"Президент Дмитрий Медведев"},
+    {date:"2012 июнь",who:"Президент Владимир Путин"},
+    {date:"2013 ноябрь",who:"Бош вазир Дмитрий Медведев"},
+    {date:"2014 декабрь",who:"Президент Владимир Путин"},
+    {date:"2016 апрель, июнь",who:"Президент Владимир Путин"},
+  ]},
+  {region:"Шарқий Европа",country:"Беларусь",flag:"🇧🇾",lat:53.90,lng:27.57,visits:[{date:"2016 июнь",who:"Президент Александр Лукашенко"}]},
+  {region:"Шарқий Европа",country:"Украина",flag:"🇺🇦",lat:50.45,lng:30.52,visits:[
+    {date:"2002 декабрь",who:"Президент Леонид Кучма"},
+    {date:"2003 апрель",who:"Президент Леонид Кучма"},
+    {date:"2004 июнь",who:"Бош вазир Виктор Янукович"},
+    {date:"2007 апрель",who:"Виктор Янукович"},
+  ]},
+  {region:"Шарқий Европа",country:"Чехия",flag:"🇨🇿",lat:50.08,lng:14.44,visits:[{date:"2004 сентябрь",who:"Президент Вацлав Клаус"}]},
+  {region:"Шарқий Европа",country:"Польша",flag:"🇵🇱",lat:52.23,lng:21.01,visits:[{date:"2002 октябрь",who:"Президент Александр Квасневский"}]},
+  {region:"Шарқий Европа",country:"Озарбайжон",flag:"🇦🇿",lat:40.41,lng:49.87,visits:[
+    {date:"2004 март",who:"Президент Илҳом Алиев"},
+    {date:"2010 сентябрь",who:"Президент Илҳом Алиев"},
+  ]},
+  {region:"Шарқий Европа",country:"Венгрия",flag:"🇭🇺",lat:47.50,lng:19.04,visits:[{date:"2011 ноябрь",who:"Президент Пал Шмитт"}]},
+  {region:"Шарқий Европа",country:"Болгария",flag:"🇧🇬",lat:42.70,lng:23.32,visits:[
+    {date:"2008 ноябрь",who:"Президент Георгий Парванов"},
+    {date:"2016 май",who:"Бош вазир Бойко Борисов"},
+  ]},
+  {region:"Шарқий Европа",country:"Словакия",flag:"🇸🇰",lat:48.15,lng:17.11,visits:[{date:"2003 март",who:"Президент Рудольф Шустер"}]},
+  {region:"Шарқий Европа",country:"Руминия",flag:"🇷🇴",lat:44.43,lng:26.10,visits:[{date:"2003 апрель",who:"Президент Ион Илиеско"}]},
+  {region:"Шимолий Европа",country:"Латвия",flag:"🇱🇻",lat:56.95,lng:24.11,visits:[
+    {date:"2008 октябрь",who:"Президент Валдис Затлерс"},
+    {date:"2014 май",who:"Президент Андрис Берзинш"},
+  ]},
+  {region:"Шимолий Европа",country:"Эстония",flag:"🇪🇪",lat:59.44,lng:24.75,visits:[{date:"2010 ноябрь",who:"Бош вазир Андрус Ансип"}]},
+  {region:"Шимолий Европа",country:"Финландия",flag:"🇫🇮",lat:60.17,lng:24.94,visits:[{date:"1992 сентябрь",who:"Президент Мауно Койвисто"}]},
+  {region:"Жанубий Европа",country:"Италия",flag:"🇮🇹",lat:41.90,lng:12.50,visits:[{date:"1997 сентябрь",who:"Бош вазир Романо Проди"}]},
+  {region:"Ғарбий Европа",country:"Франция",flag:"🇫🇷",lat:48.85,lng:2.35,visits:[{date:"1994 апрель",who:"Президент Франсуа Миттеран"}]},
+  {region:"Ғарбий Европа",country:"Германия",flag:"🇩🇪",lat:52.52,lng:13.40,visits:[{date:"2002 май",who:"Канцлер Герхард Шрёдер"}]},
+  {region:"Ғарбий Европа",country:"Швейцария",flag:"🇨🇭",lat:46.95,lng:7.45,visits:[{date:"2014 ноябрь",who:"Президент Дидье Буркхальтер"}]},
+];
+
+const intlOrgs=[
+  {date:"1995 август",who:"ЮНЕСКО бош директори Федерико Майор"},
+  {date:"1997 март",who:"НАТО бош котиби Хавьер Солано"},
+  {date:"2002 апрель",who:"Жаҳон банки президенти Жеймс Вулфенсон"},
+  {date:"2003 сентябрь",who:"НАТО бош котиби Жорж Робертсон"},
+  {date:"2004 октябрь",who:"НАТО бош котиби Яал де Хооп Шеффера"},
+  {date:"2007 март",who:"ФИФА президенти Йозеф Блаттер"},
+  {date:"2007 август",who:"Араб давлатлари лигаси бош котиби Амр Мусо"},
+  {date:"2007 август",who:"ИКТ бош котиби Акмалуддин Эҳсон ўғли"},
+  {date:"2010 апрель",who:"БМТ бош котиби Пан Ги Мун"},
+  {date:"2012 май",who:"ФИФА президенти Йозеф Блаттер"},
+  {date:"2015 июнь",who:"ХОҚ президенти Томас Бах"},
+];
+
+const sovietData=[
+  {year:1955,date:"10 июнь",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Бош вазир Жавоҳарлаъл Неру",note:"",photo:"https://riamediabank.ru/media/2566784.html"},
+  {year:1958,date:"24 май",country:"Финландия",flag:"🇫🇮",lat:60.17,lng:24.94,who:"Президент Урхо Калев Кекконен",note:"",photo:"https://t.me/tashkent_retrospective/1993"},
+  {year:1958,date:"16 май",country:"Миср",flag:"🇪🇬",lat:30.06,lng:31.25,who:"Президент Гамал Абдел Насер",note:"",photo:"https://riamediabank.ru/media/151205.html"},
+  {year:1961,date:"28 июль",country:"Гана",flag:"🇬🇭",lat:5.56,lng:-0.20,who:"Президент Кваме Нкрума",note:"",photo:"https://riamediabank.ru/media/575438.html"},
+  {year:1962,date:"",country:"Мали",flag:"🇲🇱",lat:12.65,lng:-8.00,who:"Президент Модибо Кейта",note:"",photo:"https://riamediabank.ru/media/5940507.html"},
+  {year:1963,date:"4 сентябрь",country:"Лаос",flag:"🇱🇦",lat:17.97,lng:102.60,who:"Қирол Шри Саванг Ватхан",note:"",photo:"https://riamediabank.ru/media/5997799.html"},
+  {year:1963,date:"25 декабрь",country:"Шри-Ланка",flag:"🇱🇰",lat:6.93,lng:79.85,who:"Бош вазир Сиримаво Бондаранаике",note:"",photo:"https://riamediabank.ru/media/599175.html"},
+  {year:1964,date:"19 март",country:"Яман",flag:"🇾🇪",lat:15.37,lng:44.19,who:"Президент Абдулла ас-Салял",note:"",photo:"https://riamediabank.ru/media/579750.html"},
+  {year:1965,date:"5 апрель",country:"Покистон",flag:"🇵🇰",lat:33.72,lng:73.06,who:"Президент Муҳаммад Аюб Хон",note:"1966 йилда ҳам келган",photo:"https://riamediabank.ru/media/1343137.html"},
+  {year:1966,date:"",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Бош вазир Лаъл Баҳодур Шастри",note:"",photo:"https://riamediabank.ru/media/6323064.html"},
+  {year:1969,date:"1 август",country:"Сурия",flag:"🇸🇾",lat:33.51,lng:36.29,who:"Президент Нуриддин Атаси",note:"",photo:""},
+  {year:1970,date:"",country:"Франция",flag:"🇫🇷",lat:48.85,lng:2.35,who:"Президент Жорж Помиду",note:"",photo:"https://t.me/tashkent_retrospective/359"},
+  {year:1971,date:"22-23 май",country:"Канада",flag:"🇨🇦",lat:45.42,lng:-75.70,who:"Бош вазир Пьер Трюдо",note:"Самарқандни айланган",photo:"https://twitter.com/DestCentralAsia/status/1397464533753602048"},
+  {year:1971,date:"5 ноябрь",country:"Сомали",flag:"🇸🇴",lat:2.05,lng:45.34,who:"Президент Муҳаммад Сиад Барре",note:"",photo:"https://riamediabank.ru/media/592009.html"},
+  {year:1971,date:"21 июль",country:"Непал",flag:"🇳🇵",lat:27.72,lng:85.32,who:"Қирол Маҳендра Бир Бикрам Шаҳ Дева",note:"",photo:"https://riamediabank.ru/media/5673167.html"},
+  {year:1973,date:"1 февраль",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Президент Ражендра Прасад",note:"",photo:"https://riamediabank.ru/media/5794574.html"},
+  {year:1973,date:"15 апрель",country:"Сурия",flag:"🇸🇾",lat:33.51,lng:36.29,who:"Президент Ҳофиз Асад",note:"",photo:"https://riamediabank.ru/media/594164.html"},
+  {year:1973,date:"1 август",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Президент Варахагири Венката Гири",note:"",photo:"https://riamediabank.ru/media/5976820.html"},
+  {year:1974,date:"",country:"Норвегия",flag:"🇳🇴",lat:59.91,lng:10.75,who:"Бош вазир Трюгве Браттелли",note:"",photo:"https://riamediabank.ru/media/591848.html"},
+  {year:1975,date:"13 март",country:"Гамбия",flag:"🇬🇲",lat:13.45,lng:-16.58,who:"Президент Дауд Кайраба Жавара",note:"",photo:"https://riamediabank.ru/media/568701.html"},
+  {year:1975,date:"15 ноябрь",country:"Германия",flag:"🇩🇪",lat:52.52,lng:13.40,who:"Президент Вальтер Шеель",note:"",photo:"https://t.me/tashkent_retrospective/1691"},
+  {year:1975,date:"3 апрель",country:"Исландия",flag:"🇮🇸",lat:64.14,lng:-21.94,who:"ТИВ Эйнар Аугустссон",note:"",photo:"https://riamediabank.ru/media/5648947.html"},
+  {year:1975,date:"1 июль",country:"Германия",flag:"🇩🇪",lat:52.52,lng:13.40,who:"Канцлер Вилли Брандт",note:"",photo:"https://riamediabank.ru/media/729027.html"},
+  {year:1976,date:"16 июнь",country:"Лаос",flag:"🇱🇦",lat:17.97,lng:102.60,who:"Бош вазир Кейсон Фомвихан",note:"",photo:"https://riamediabank.ru/media/5566668.html"},
+  {year:1976,date:"14 август",country:"Нидерландия",flag:"🇳🇱",lat:52.37,lng:4.90,who:"Парламент раиси Анне Фонделинг",note:"",photo:"https://riamediabank.ru/media/594156.html"},
+  {year:1977,date:"7 апрель",country:"Тунис",flag:"🇹🇳",lat:36.82,lng:10.17,who:"Бош вазир Хеди Нуира",note:"",photo:"https://riamediabank.ru/media/6528980.html"},
+  {year:1978,date:"",country:"Швеция",flag:"🇸🇪",lat:59.33,lng:18.07,who:"Қирол Карл XVI ва Қиролича Сильвия",note:"",photo:"https://riamediabank.ru/media/3318817.html"},
+  {year:1978,date:"18 апрель",country:"Гайана",flag:"🇬🇾",lat:6.80,lng:-58.16,who:"Бош вазир Форбс Бернхэм",note:"",photo:"https://riamediabank.ru/media/6751352.html"},
+  {year:1978,date:"21 ноябрь",country:"Эфиопия",flag:"🇪🇹",lat:9.03,lng:38.74,who:"Раҳбар Менгисту Хайле Мариам",note:"",photo:"https://riamediabank.ru/media/822186.html"},
+  {year:1980,date:"1 ноябрь",country:"Мозамбик",flag:"🇲🇿",lat:-25.97,lng:32.59,who:"Президент Самора Машел",note:"",photo:"https://riamediabank.ru/media/775797.html"},
+  {year:1981,date:"1 октябрь",country:"Мозамбик",flag:"🇲🇿",lat:-25.97,lng:32.59,who:"Президент Мойзес Машел",note:"",photo:"https://riamediabank.ru/media/445470.html"},
+  {year:1983,date:"май",country:"ГДР",flag:"🇩🇪",lat:52.52,lng:13.40,who:"Раҳбар Эрих Хонеккер",note:"",photo:"https://t.me/tashkent_retrospective/4808"},
+  {year:1984,date:"12 май",country:"Испания",flag:"🇪🇸",lat:40.42,lng:-3.70,who:"Қирол Хуан Карлос I",note:"",photo:"https://t.me/tashkent_retrospective/1550"},
+  {year:1984,date:"1 июнь",country:"Австралия",flag:"🇦🇺",lat:-35.28,lng:149.13,who:"ТИВ Уильям Хейден",note:"",photo:"https://riamediabank.ru/media/829238.html"},
+  {year:1986,date:"30 июль",country:"Туркия",flag:"🇹🇷",lat:39.92,lng:32.86,who:"Бош вазир Турғут Ўзал",note:"",photo:"https://riamediabank.ru/media/772119.html"},
+  {year:1986,date:"14 декабрь",country:"Афғонистон",flag:"🇦🇫",lat:34.53,lng:69.17,who:"Президент Муҳаммад Нажибулло",note:"",photo:"https://riamediabank.ru/media/8442104.html"},
+  {year:1987,date:"14 декабрь",country:"Афғонистон",flag:"🇦🇫",lat:34.53,lng:69.17,who:"Президент Муҳаммад Нажибулло",note:"",photo:"https://riamediabank.ru/media/8442107.html"},
+  {year:1988,date:"7 апрель",country:"Афғонистон",flag:"🇦🇫",lat:34.53,lng:69.17,who:"Президент Нажибулла",note:"",photo:"https://riamediabank.ru/media/829757.html"},
+  {year:1988,date:"10 июль",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Президент Рамасвами Венкатараман",note:"",photo:"https://riamediabank.ru/media/6580073.html"},
+  {year:1988,date:"15 сентябрь",country:"Финландия",flag:"🇫🇮",lat:60.17,lng:24.94,who:"Бош вазир Харри Холкери",note:"",photo:"https://riamediabank.ru/media/6617206.html"},
+  {year:1990,date:"25 июль",country:"Ҳиндистон",flag:"🇮🇳",lat:28.61,lng:77.21,who:"Бош вазир Вишванат Пратан Сингҳ",note:"",photo:"https://riamediabank.ru/media/8340360.html"},
+  {year:1994,date:"25 апрель",country:"Франция",flag:"🇫🇷",lat:48.85,lng:2.35,who:"Президент Франсуа Миттеран",note:"",photo:"https://t.me/tashkent_retrospective/920"},
+  {year:null,date:"",country:"Куба",flag:"🇨🇺",lat:23.13,lng:-82.38,who:"Раҳбар Фидель Кастро",note:"",photo:""},
+].sort((a,b)=>(a.year||9999)-(b.year||9999));
+
+// ══════════════════════════════════════════════════════════════
+// COMBINED TIMELINE DATA
+// ══════════════════════════════════════════════════════════════
+function buildTL(){
+  const it=[];
+  sovietData.forEach(d=>it.push({year:d.year,date:d.date,country:d.country,flag:d.flag,who:d.who,note:d.note,photo:d.photo,era:'soviet',region:'',lat:d.lat,lng:d.lng}));
+  modernData.forEach(item=>item.visits.forEach(v=>{
+    const m=v.date.match(/(\d{4})/);
+    it.push({year:m?+m[1]:null,date:v.date,country:item.country,flag:item.flag,who:v.who,note:'',photo:'',era:'modern',region:item.region,lat:item.lat,lng:item.lng});
+  }));
+  intlOrgs.forEach(o=>{const m=o.date.match(/(\d{4})/);it.push({year:m?+m[1]:null,date:o.date,country:'Халқаро ташкилот',flag:'🌐',who:o.who,note:'',photo:'',era:'modern',region:'',lat:null,lng:null});});
+  return it.sort((a,b)=>(a.year||9999)-(b.year||9999));
+}
+const TL=buildTL();
+
+// ══════════════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════════════
+function openModal(d){
+  document.getElementById('m-sub').textContent=(d.era==='soviet'?'Совет даври':'Мустақиллик даври')+' · '+d.country;
+  document.getElementById('m-title').textContent=d.who;
+  let b='';
+  const rows=[
+    ['Давлат',d.flag+' '+d.country],
+    ['Ташриф буюрувчи',d.who],
+    ['Сана',[d.year,d.date].filter(Boolean).join(' · ')||'—'],
+    d.region?['Минтақа',d.region]:null,
+    d.note?['Изоҳ','<em>'+d.note+'</em>']:null,
+  ].filter(Boolean);
+  rows.forEach(([l,v])=>b+=`<div class="modal-row"><div class="modal-row-label">${l}</div><div class="modal-row-val">${v}</div></div>`);
+  if(d.photo) b+=`<a href="${d.photo}" target="_blank" class="modal-photo-link">📷 Расмни кўриш →</a>`;
+  document.getElementById('m-body').innerHTML=b;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeModalOutside(e){if(e.target.id==='modal') closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+
+function makeTable(rows,cols){
+  // cols: [{key,label,cls}]
+  let h=`<table class="visits-table"><thead><tr>`;
+  cols.forEach(c=>h+=`<th>${c.label}</th>`);
+  h+=`</tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const md=JSON.stringify(r).replace(/'/g,"&#39;").replace(/"/g,"&quot;");
+    h+=`<tr data-modal="${md}">`;
+    cols.forEach(c=>{
+      let v=r[c.key]||'';
+      if(c.render) v=c.render(r);
+      h+=`<td class="${c.cls||''}">${v}</td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+=`</tbody></table>`;
+  return h;
+}
+
+function attachModal(el){
+  el.querySelectorAll('[data-modal]').forEach(tr=>{
+    tr.addEventListener('click',()=>openModal(JSON.parse(tr.dataset.modal.replace(/&quot;/g,'"'))));
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// BY YEAR
+// ══════════════════════════════════════════════════════════════
+function renderByYear(){
+  const q=document.getElementById('yr-search').value.toLowerCase();
+  const dec=document.getElementById('yr-decade').value;
+  // group all data by year
+  const byY={};
+  TL.forEach(d=>{
+    if(dec){const dv=+dec;if(!d.year||d.year<dv||d.year>=dv+10) return;}
+    if(q&&!d.country.toLowerCase().includes(q)&&!d.who.toLowerCase().includes(q)&&!String(d.year||'').includes(q)&&!d.date.toLowerCase().includes(q)) return;
+    const y=d.year||'?';
+    if(!byY[y]) byY[y]=[];
+    byY[y].push(d);
+  });
+  const el=document.getElementById('yr-content');
+  const keys=Object.keys(byY).sort((a,b)=>(+a||9999)-(+b||9999));
+  let total=0,html='';
+  keys.forEach(y=>{
+    const rows=byY[y];total+=rows.length;
+    html+=`<div class="year-section"><h2 class="year-heading">${y}</h2>`;
+    html+=makeTable(rows.map(r=>({...r,_era:r.era,_photo:r.photo})),[
+      {key:'date',label:'Сана',cls:'td-date'},
+      {key:'country',label:'Давлат',cls:'td-country',render:r=>`${r.flag} ${r.country}`},
+      {key:'who',label:'Ташриф буюрувчи',cls:'td-who'},
+      {key:'_era',label:'Давр',cls:'',render:r=>`<span class="td-era ${r.era}">${r.era==='soviet'?'Совет':'Мустақил'}</span>`},
+      {key:'_photo',label:'Расм',cls:'td-photo',render:r=>r.photo?`<a href="${r.photo}" target="_blank" onclick="event.stopPropagation()">↗</a>`:''},
+    ]);
+    html+=`</div>`;
+  });
+  if(!html) html=`<div class="no-results">Натижа топилмади</div>`;
+  el.innerHTML=html;
+  attachModal(el);
+  document.getElementById('yr-count').textContent=`${total} та ташриф`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// BY COUNTRY
+// ══════════════════════════════════════════════════════════════
+function renderByCountry(filterC=''){
+  const q=(filterC||document.getElementById('ctr-search').value).toLowerCase();
+  const allCountries=[...new Set(TL.map(d=>d.country))].sort();
+  const filtered=allCountries.filter(c=>!q||c.toLowerCase().includes(q));
+  const el=document.getElementById('ctr-content');
+  let html='';let total=0;
+  filtered.forEach(c=>{
+    const rows=TL.filter(d=>d.country===c);total+=rows.length;
+    const flag=rows[0]?.flag||'';
+    html+=`<div class="region-section"><div class="region-heading">${flag} ${c} <span style="font-weight:400;font-size:12px;color:var(--muted)">(${rows.length} та ташриф)</span></div>`;
+    html+=makeTable(rows,[
+      {key:'date',label:'Сана',cls:'td-date'},
+      {key:'who',label:'Ташриф буюрувчи',cls:'td-who'},
+      {key:'_era',label:'Давр',cls:'',render:r=>`<span class="td-era ${r.era}">${r.era==='soviet'?'Совет':'Мустақил'}</span>`},
+      {key:'note',label:'Изоҳ',cls:'td-note'},
+      {key:'_photo',label:'Расм',cls:'td-photo',render:r=>r.photo?`<a href="${r.photo}" target="_blank" onclick="event.stopPropagation()">↗</a>`:''},
+    ]);
+    html+=`</div>`;
+  });
+  if(!html) html=`<div class="no-results">Натижа топилмади</div>`;
+  el.innerHTML=html;
+  attachModal(el);
+  document.getElementById('ctr-count').textContent=`${total} та ташриф`;
+}
+
+function filterByEra(era){
+  // switch to by-country and filter
+  switchTab('by-country',document.querySelector('.nav-link:nth-child(2)'));
+  const q='';
+  // re-render but filter by era
+  const allCountries=[...new Set(TL.filter(d=>era==='all'||d.era===era).map(d=>d.country))].sort();
+  const el=document.getElementById('ctr-content');
+  let html='';let total=0;
+  allCountries.forEach(c=>{
+    const rows=TL.filter(d=>d.country===c&&(era==='all'||d.era===era));if(!rows.length) return;total+=rows.length;
+    const flag=rows[0]?.flag||'';
+    html+=`<div class="region-section"><div class="region-heading">${flag} ${c} <span style="font-weight:400;font-size:12px;color:var(--muted)">(${rows.length})</span></div>`;
+    html+=makeTable(rows,[
+      {key:'date',label:'Сана',cls:'td-date'},
+      {key:'who',label:'Ташриф буюрувчи',cls:'td-who'},
+      {key:'note',label:'Изоҳ',cls:'td-note'},
+    ]);
+    html+=`</div>`;
+  });
+  el.innerHTML=html||`<div class="no-results">Натижа топилмади</div>`;
+  attachModal(el);
+  document.getElementById('ctr-count').textContent=`${total} та ташриф`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// TIMELINE
+// ══════════════════════════════════════════════════════════════
+function renderTimeline(){
+  const q=document.getElementById('tl-search').value.toLowerCase();
+  const dec=document.getElementById('tl-decade').value;
+  const filtered=TL.filter(d=>{
+    if(dec){const dv=+dec;if(!d.year||d.year<dv||d.year>=dv+10) return false;}
+    if(!q) return true;
+    return d.country.toLowerCase().includes(q)||d.who.toLowerCase().includes(q)||String(d.year||'').includes(q)||d.date.toLowerCase().includes(q);
+  });
+  document.getElementById('tl-count').textContent=`${filtered.length} та ташриф`;
+  const el=document.getElementById('tl-content');
+  if(!filtered.length){el.innerHTML=`<div class="no-results">Натижа топилмади</div>`;return;}
+  el.innerHTML=makeTable(filtered,[
+    {key:'year',label:'Йил',cls:'td-date',render:r=>`<span style="font-family:'Source Code Pro',monospace">${r.year||'?'}</span>`},
+    {key:'date',label:'Сана',cls:'td-date'},
+    {key:'country',label:'Давлат',cls:'td-country',render:r=>`${r.flag} ${r.country}`},
+    {key:'who',label:'Ташриф буюрувчи',cls:'td-who'},
+    {key:'_era',label:'Давр',cls:'',render:r=>`<span class="td-era ${r.era}">${r.era==='soviet'?'Совет':'Мустақил'}</span>`},
+    {key:'_photo',label:'',cls:'td-photo',render:r=>r.photo?`<a href="${r.photo}" target="_blank" onclick="event.stopPropagation()">↗</a>`:''},
+  ]);
+  attachModal(el);
+}
+
+// ══════════════════════════════════════════════════════════════
+// MAP
+// ══════════════════════════════════════════════════════════════
+let mapI=null,mapMkrs=[];
+function initMap(){
+  if(mapI) return;
+  mapI=L.map('map',{center:[30,50],zoom:2});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(mapI);
+  updateMap();
+}
+function updateMap(){
+  if(!mapI) return;
+  mapMkrs.forEach(m=>mapI.removeLayer(m));mapMkrs=[];
+  const era=document.getElementById('map-era').value;
+  const cm={};
+  modernData.forEach(item=>{if(!item.lat||!item.visits.length) return;if(era==='soviet') return;if(!cm[item.country]) cm[item.country]={lat:item.lat,lng:item.lng,flag:item.flag,m:[],s:[]};cm[item.country].m.push(...item.visits);});
+  sovietData.forEach(d=>{if(!d.lat) return;if(era==='modern') return;if(!cm[d.country]) cm[d.country]={lat:d.lat,lng:d.lng,flag:d.flag,m:[],s:[]};cm[d.country].s.push(d);});
+  Object.values(cm).forEach(c=>{
+    const hm=c.m.length>0,hs=c.s.length>0;
+    const col=hm&&hs?'#c8a951':hm?'#003366':'#2d6a2d';
+    const total=c.m.length+c.s.length;
+    const r=Math.max(6,Math.min(18,4+total*1.8));
+    const mk=L.circleMarker([c.lat,c.lng],{radius:r,fillColor:col,color:'#fff',weight:1.5,fillOpacity:.85}).addTo(mapI);
+    let pop=`<div class="popup-country">${c.flag} <strong>${Object.keys(cm).find(k=>cm[k]===c)}</strong></div><div class="popup-count" style="font-size:12px;color:#555;margin-bottom:6px">${total} ТА ТАШРИФ</div><div class="popup-list" style="font-size:12px;line-height:1.8;max-height:160px;overflow-y:auto">`;
+    [...c.s.map(v=>({date:(v.year||'')+(v.date?' '+v.date:''),who:v.who})),...c.m.map(v=>({date:v.date,who:v.who}))].forEach(v=>pop+=`<div><span style="font-family:monospace;font-size:11px;color:#888;margin-right:4px">${v.date}</span>${v.who}</div>`);
+    pop+=`</div>`;
+    mk.bindPopup(pop,{maxWidth:300});mapMkrs.push(mk);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════════════
+function renderStats(){
+  const allV=TL.length,modV=TL.filter(d=>d.era==='modern').length,sovV=TL.filter(d=>d.era==='soviet').length;
+  const cAll=new Set(TL.map(d=>d.country)).size;
+  document.getElementById('stats-summary').innerHTML=`
+    <div class="stat-box"><div class="stat-box-num">${allV}</div><div class="stat-box-label">Жами ташриф</div></div>
+    <div class="stat-box"><div class="stat-box-num">${modV}</div><div class="stat-box-label">Мустақиллик</div></div>
+    <div class="stat-box"><div class="stat-box-num">${sovV}</div><div class="stat-box-label">Совет даври</div></div>
+    <div class="stat-box"><div class="stat-box-num">${cAll}</div><div class="stat-box-label">Давлат</div></div>
+    <div class="stat-box"><div class="stat-box-num">1955</div><div class="stat-box-label">Биринчи ташриф</div></div>`;
+
+  const modTop=[...modernData].filter(d=>d.visits.length).sort((a,b)=>b.visits.length-a.visits.length).slice(0,10);
+  const maxM=modTop[0]?.visits.length||1;
+  let bM='<div class="bar-chart">';
+  modTop.forEach(d=>bM+=`<div class="bar-row"><div class="bar-label">${d.flag} ${d.country}</div><div class="bar-track"><div class="bar-fill navy" style="width:${(d.visits.length/maxM*100).toFixed(0)}%"></div></div><div class="bar-num">${d.visits.length}</div></div>`);
+  bM+='</div>';
+
+  const sc={};sovietData.forEach(d=>{if(!sc[d.country]) sc[d.country]={n:0,f:d.flag};sc[d.country].n++;});
+  const sTop=Object.entries(sc).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
+  const maxS=sTop[0]?.[1].n||1;
+  let bS='<div class="bar-chart">';
+  sTop.forEach(([c,v])=>bS+=`<div class="bar-row"><div class="bar-label">${v.f} ${c}</div><div class="bar-track"><div class="bar-fill green" style="width:${(v.n/maxS*100).toFixed(0)}%"></div></div><div class="bar-num">${v.n}</div></div>`);
+  bS+='</div>';
+
+  const yc={};TL.forEach(d=>{if(d.year){yc[d.year]=(yc[d.year]||{m:0,s:0});d.era==='soviet'?yc[d.year].s++:yc[d.year].m++;}});
+  const yrs=Object.keys(yc).map(Number).sort((a,b)=>a-b);
+  const maxY=Math.max(...yrs.map(y=>yc[y].m+yc[y].s));
+  let ych='<div class="year-chart-wrap"><div class="year-chart">';
+  yrs.forEach(y=>{const t=yc[y].m+yc[y].s;const h=Math.round((t/maxY)*100);ych+=`<div class="yr-col" title="${y}: ${t} ташриф"><div class="yr-bar ${y<1992?'green':'navy'}" style="height:${h}px"></div>${y%5===0?`<div class="yr-tick">${y}</div>`:`<div class="yr-tick"></div>`}</div>`;});
+  ych+='</div></div>';
+
+  document.getElementById('stats-charts').innerHTML=`
+    <div class="chart-section" style="grid-column:1/-1">
+      <h3 class="chart-heading">Йиллар бўйича ташрифлар (🟩 Совет · 🟦 Мустақиллик)</h3>
+      ${ych}
+    </div>
+    <div class="chart-section">
+      <h3 class="chart-heading">Мустақиллик даври — Топ 10 давлат</h3>${bM}
+    </div>
+    <div class="chart-section">
+      <h3 class="chart-heading">Совет даври — Топ 10 давлат</h3>${bS}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// GALLERY
+// ══════════════════════════════════════════════════════════════
+function renderGallery(){
+  const q=document.getElementById('gal-search').value.toLowerCase();
+  const photos=sovietData.filter(d=>d.photo&&(!q||d.country.toLowerCase().includes(q)||d.who.toLowerCase().includes(q)));
+  document.getElementById('gal-count').textContent=`${photos.length} та ёзув`;
+  const el=document.getElementById('gal-content');
+  if(!photos.length){el.innerHTML=`<div class="no-results">Натижа топилмади</div>`;return;}
+  el.innerHTML=photos.map(d=>{
+    const md=JSON.stringify({country:d.country,flag:d.flag,era:'soviet',region:'',who:d.who,date:d.date,year:d.year,note:d.note,photo:d.photo}).replace(/"/g,"&quot;");
+    return`<div class="gallery-card" data-modal="${md}">
+      <div class="gallery-placeholder">${d.flag}</div>
+      <div class="gallery-info">
+        <div class="gallery-year">${d.year||'?'}${d.date?' · '+d.date:''}</div>
+        <div class="gallery-country">${d.country}</div>
+        <div class="gallery-who">${d.who}</div>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-modal]').forEach(e=>e.addEventListener('click',()=>openModal(JSON.parse(e.dataset.modal.replace(/&quot;/g,'"')))));
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════════════════════════
+function exportCSV(type){
+  let rows=[['Йил','Сана','Давлат','Ташриф буюрувчи','Давр','Изоҳ']];
+  const src=type==='modern'?TL.filter(d=>d.era==='modern'):type==='soviet'?TL.filter(d=>d.era==='soviet'):TL;
+  src.forEach(d=>rows.push([d.year||'',d.date,d.country,d.who,d.era==='soviet'?'Совет':'Мустақиллик',d.note||'']));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`uzbekiston_tashriflar_${type}.csv`;a.click();
+}
+
+// ══════════════════════════════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════════════════════════════
+function buildSidebar(){
+  // years
+  const years=[...new Set(TL.filter(d=>d.year).map(d=>d.year))].sort((a,b)=>a-b);
+  const ygrid=document.getElementById('sidebar-years');
+  years.forEach(y=>{
+    const b=document.createElement('button');b.textContent=y;
+    b.onclick=()=>{
+      document.querySelectorAll('.sidebar-year-grid button').forEach(x=>x.classList.remove('active-yr'));
+      b.classList.add('active-yr');
+      switchTab('by-year',document.querySelector('.nav-link'));
+      document.getElementById('yr-decade').value='';
+      document.getElementById('yr-search').value='';
+      // filter to this year
+      const el=document.getElementById('yr-content');
+      const rows=TL.filter(d=>d.year===y);
+      let html=`<div class="year-section"><h2 class="year-heading">${y}</h2>`;
+      html+=makeTable(rows,[
+        {key:'date',label:'Сана',cls:'td-date'},
+        {key:'country',label:'Давлат',cls:'td-country',render:r=>`${r.flag} ${r.country}`},
+        {key:'who',label:'Ташриф буюрувчи',cls:'td-who'},
+        {key:'_era',label:'Давр',cls:'',render:r=>`<span class="td-era ${r.era}">${r.era==='soviet'?'Совет':'Мустақил'}</span>`},
+        {key:'_photo',label:'',cls:'td-photo',render:r=>r.photo?`<a href="${r.photo}" target="_blank" onclick="event.stopPropagation()">↗</a>`:''},
+      ]);
+      html+=`</div>`;
+      el.innerHTML=html;attachModal(el);
+      document.getElementById('yr-count').textContent=`${rows.length} та ташриф`;
+    };
+    ygrid.appendChild(b);
+  });
+
+  // countries
+  const countries=[...new Set(TL.map(d=>d.country))].sort();
+  const cul=document.getElementById('sidebar-countries');
+  countries.forEach(c=>{
+    const li=document.createElement('li');
+    const b=document.createElement('button');
+    const flag=TL.find(d=>d.country===c)?.flag||'';
+    b.textContent=flag+' '+c;
+    b.onclick=()=>{
+      switchTab('by-country',document.querySelectorAll('.nav-link')[1]);
+      document.getElementById('ctr-search').value=c;
+      renderByCountry(c);
+    };
+    li.appendChild(b);cul.appendChild(li);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// TAB SWITCH
+// ══════════════════════════════════════════════════════════════
+function switchTab(name,el){
+  document.querySelectorAll('.nav-link').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='map') setTimeout(initMap,50);
+  if(name==='stats') renderStats();
+  if(name==='gallery') renderGallery();
+  if(name==='timeline') renderTimeline();
+  if(name==='by-country') renderByCountry();
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+buildSidebar();
+renderByYear();
+</script>
+</body>
+</html>
